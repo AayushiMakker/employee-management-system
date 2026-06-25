@@ -1,4 +1,8 @@
+const path = require('path');
+// Load the root-level .env regardless of the current working directory.
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
+const connectDB = require('./config/db');
 
 const app = express();
 
@@ -12,6 +16,8 @@ app.get('/api/health', (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
 });
