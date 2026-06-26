@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const { validationResult } = require('express-validator');
 const Employee = require('../models/Employee');
 
@@ -40,7 +41,34 @@ const createEmployee = async (req, res, next) => {
   }
 };
 
+// PUT /api/employees/:id — update an existing employee
+const updateEmployee = async (req, res, next) => {
+  if (handleValidation(req, res)) return;
+
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: 'Invalid employee id' });
+  }
+
+  try {
+    const { name, department, role, salary, joinDate } = req.body;
+    const employee = await Employee.findByIdAndUpdate(
+      id,
+      { name, department, role, salary, joinDate },
+      { new: true, runValidators: true }
+    );
+
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+    res.status(200).json(employee);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getEmployees,
   createEmployee,
+  updateEmployee,
 };

@@ -3,6 +3,7 @@ const { body } = require('express-validator');
 const {
   getEmployees,
   createEmployee,
+  updateEmployee,
 } = require('../controllers/employeeController');
 
 const router = express.Router();
@@ -35,5 +36,6 @@ const employeeValidators = [
 
 router.get('/', getEmployees);
 router.post('/', employeeValidators, createEmployee);
+router.put('/:id', employeeValidators, updateEmployee);
 
 module.exports = router;
