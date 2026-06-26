@@ -67,8 +67,27 @@ const updateEmployee = async (req, res, next) => {
   }
 };
 
+// DELETE /api/employees/:id — remove an employee
+const deleteEmployee = async (req, res, next) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: 'Invalid employee id' });
+  }
+
+  try {
+    const employee = await Employee.findByIdAndDelete(id);
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee not found' });
+    }
+    res.status(200).json({ message: 'Employee deleted', id });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getEmployees,
   createEmployee,
   updateEmployee,
+  deleteEmployee,
 };

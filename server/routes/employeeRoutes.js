@@ -4,6 +4,7 @@ const {
   getEmployees,
   createEmployee,
   updateEmployee,
+  deleteEmployee,
 } = require('../controllers/employeeController');
 
 const router = express.Router();
@@ -37,5 +38,6 @@ const employeeValidators = [
 router.get('/', getEmployees);
 router.post('/', employeeValidators, createEmployee);
 router.put('/:id', employeeValidators, updateEmployee);
+router.delete('/:id', deleteEmployee);
 
 module.exports = router;
