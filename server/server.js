@@ -10,6 +10,9 @@ const app = express();
 // Middleware
 app.use(express.json());
 
+// Serve the static frontend from /client (handy for a single-process demo).
+app.use(express.static(path.join(__dirname, '..', 'client')));
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
