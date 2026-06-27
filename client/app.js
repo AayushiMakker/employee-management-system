@@ -9,6 +9,7 @@ const API_BASE =
     : '/api/employees';
 
 let employees = [];
+let pendingDeleteId = null;
 
 // ---------------------------------------------------------------------------
 // DOM references
@@ -20,6 +21,9 @@ const addForm = document.getElementById('add-form');
 const editModal = document.getElementById('edit-modal');
 const editForm = document.getElementById('edit-form');
 const editId = document.getElementById('edit-id');
+
+const confirmModal = document.getElementById('confirm-modal');
+const confirmName = document.getElementById('confirm-name');
 
 // ---------------------------------------------------------------------------
 // Utilities
@@ -148,6 +152,7 @@ function renderTable() {
         <td class="actions-col">
           <div class="row-actions">
             <button class="btn btn-secondary btn-sm" data-action="edit" data-id="${emp._id}">Edit</button>
+            <button class="btn btn-danger btn-sm" data-action="delete" data-id="${emp._id}">Delete</button>
           </div>
         </td>
       </tr>`
@@ -242,7 +247,40 @@ document.getElementById('edit-cancel').addEventListener('click', closeEditModal)
 document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
 
 // ---------------------------------------------------------------------------
-// Event delegation for row Edit buttons
+// Delete
+// ---------------------------------------------------------------------------
+function openConfirmModal(emp) {
+  pendingDeleteId = emp._id;
+  confirmName.textContent = emp.name || 'this employee';
+  confirmModal.classList.remove('hidden');
+}
+
+function closeConfirmModal() {
+  pendingDeleteId = null;
+  confirmModal.classList.add('hidden');
+}
+
+document.getElementById('confirm-cancel').addEventListener('click', closeConfirmModal);
+
+document.getElementById('confirm-delete').addEventListener('click', async () => {
+  if (!pendingDeleteId) return;
+  const id = pendingDeleteId;
+  const deleteBtn = document.getElementById('confirm-delete');
+  deleteBtn.disabled = true;
+  try {
+    await apiRequest(`${API_BASE}/${id}`, { method: 'DELETE' });
+    employees = employees.filter((emp) => emp._id !== id);
+    renderTable();
+    closeConfirmModal();
+  } catch (err) {
+    console.error('Failed to delete employee:', err);
+  } finally {
+    deleteBtn.disabled = false;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Event delegation for row Edit/Delete buttons
 // ---------------------------------------------------------------------------
 tbody.addEventListener('click', (e) => {
   const button = e.target.closest('button[data-action]');
@@ -252,17 +290,24 @@ tbody.addEventListener('click', (e) => {
   if (!emp) return;
 
   if (action === 'edit') openEditModal(emp);
+  if (action === 'delete') openConfirmModal(emp);
 });
 
-// Close the modal when clicking the overlay backdrop
-editModal.addEventListener('click', (e) => {
-  if (e.target === editModal) closeEditModal();
+// Close modals when clicking the overlay backdrop
+[editModal, confirmModal].forEach((overlay) => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      if (overlay === editModal) closeEditModal();
+      if (overlay === confirmModal) closeConfirmModal();
+    }
+  });
 });
 
-// Close the modal on Escape
+// Close modals on Escape
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !editModal.classList.contains('hidden')) {
-    closeEditModal();
+  if (e.key === 'Escape') {
+    if (!editModal.classList.contains('hidden')) closeEditModal();
+    if (!confirmModal.classList.contains('hidden')) closeConfirmModal();
   }
 });
 
