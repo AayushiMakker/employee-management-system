@@ -14,7 +14,12 @@ let employees = [];
 // DOM references
 // ---------------------------------------------------------------------------
 const tbody = document.getElementById('employee-tbody');
+
 const addForm = document.getElementById('add-form');
+
+const editModal = document.getElementById('edit-modal');
+const editForm = document.getElementById('edit-form');
+const editId = document.getElementById('edit-id');
 
 // ---------------------------------------------------------------------------
 // Utilities
@@ -41,6 +46,14 @@ function formatDate(dateStr) {
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString();
+}
+
+// Convert an ISO date string to the yyyy-mm-dd format a date input expects.
+function toDateInputValue(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toISOString().split('T')[0];
 }
 
 // ---------------------------------------------------------------------------
@@ -132,6 +145,11 @@ function renderTable() {
         <td>${escapeHtml(emp.role) || '-'}</td>
         <td>${formatSalary(emp.salary)}</td>
         <td>${formatDate(emp.joinDate)}</td>
+        <td class="actions-col">
+          <div class="row-actions">
+            <button class="btn btn-secondary btn-sm" data-action="edit" data-id="${emp._id}">Edit</button>
+          </div>
+        </td>
       </tr>`
     )
     .join('');
@@ -174,6 +192,77 @@ addForm.addEventListener('submit', async (e) => {
     console.error('Failed to add employee:', err);
   } finally {
     submitBtn.disabled = false;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Edit
+// ---------------------------------------------------------------------------
+function openEditModal(emp) {
+  clearErrors(editForm);
+  editId.value = emp._id;
+  editForm.querySelector('#edit-name').value = emp.name || '';
+  editForm.querySelector('#edit-department').value = emp.department || '';
+  editForm.querySelector('#edit-role').value = emp.role || '';
+  editForm.querySelector('#edit-salary').value = emp.salary ?? '';
+  editForm.querySelector('#edit-joinDate').value = toDateInputValue(emp.joinDate);
+  editModal.classList.remove('hidden');
+}
+
+function closeEditModal() {
+  editModal.classList.add('hidden');
+  editForm.reset();
+}
+
+editForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = validateForm(editForm, 'edit');
+  if (!payload) return;
+
+  const id = editId.value;
+  const submitBtn = editForm.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  try {
+    const updated = await apiRequest(`${API_BASE}/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    const idx = employees.findIndex((emp) => emp._id === id);
+    if (idx !== -1) employees[idx] = updated;
+    renderTable();
+    closeEditModal();
+  } catch (err) {
+    console.error('Failed to update employee:', err);
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+document.getElementById('edit-cancel').addEventListener('click', closeEditModal);
+document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
+
+// ---------------------------------------------------------------------------
+// Event delegation for row Edit buttons
+// ---------------------------------------------------------------------------
+tbody.addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-action]');
+  if (!button) return;
+  const { action, id } = button.dataset;
+  const emp = employees.find((item) => item._id === id);
+  if (!emp) return;
+
+  if (action === 'edit') openEditModal(emp);
+});
+
+// Close the modal when clicking the overlay backdrop
+editModal.addEventListener('click', (e) => {
+  if (e.target === editModal) closeEditModal();
+});
+
+// Close the modal on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !editModal.classList.contains('hidden')) {
+    closeEditModal();
   }
 });
 
