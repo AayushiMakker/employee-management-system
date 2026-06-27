@@ -15,6 +15,7 @@ let pendingDeleteId = null;
 // DOM references
 // ---------------------------------------------------------------------------
 const tbody = document.getElementById('employee-tbody');
+const searchInput = document.getElementById('search-input');
 
 const addForm = document.getElementById('add-form');
 
@@ -137,10 +138,21 @@ async function apiRequest(url, options = {}) {
 // ---------------------------------------------------------------------------
 // Rendering
 // ---------------------------------------------------------------------------
+function getFilteredEmployees() {
+  const term = searchInput.value.trim().toLowerCase();
+  if (!term) return employees;
+  return employees.filter((emp) => {
+    const name = (emp.name || '').toLowerCase();
+    const dept = (emp.department || '').toLowerCase();
+    return name.includes(term) || dept.includes(term);
+  });
+}
+
 function renderTable() {
+  const list = getFilteredEmployees();
   tbody.innerHTML = '';
 
-  const rows = employees
+  const rows = list
     .map(
       (emp) => `
       <tr>
@@ -292,6 +304,9 @@ tbody.addEventListener('click', (e) => {
   if (action === 'edit') openEditModal(emp);
   if (action === 'delete') openConfirmModal(emp);
 });
+
+// Search filtering (client-side)
+searchInput.addEventListener('input', renderTable);
 
 // Close modals when clicking the overlay backdrop
 [editModal, confirmModal].forEach((overlay) => {
