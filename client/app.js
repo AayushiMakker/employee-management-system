@@ -154,14 +154,27 @@ async function loadEmployees() {
 // ---------------------------------------------------------------------------
 // Create
 // ---------------------------------------------------------------------------
-addForm.addEventListener('submit', (e) => {
+addForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const payload = validateForm(addForm, 'add');
   if (!payload) return;
 
-  // TODO: send the validated payload to the API.
-  addForm.reset();
-  clearErrors(addForm);
+  const submitBtn = addForm.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  try {
+    const created = await apiRequest(API_BASE, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    employees.unshift(created);
+    renderTable();
+    addForm.reset();
+    clearErrors(addForm);
+  } catch (err) {
+    console.error('Failed to add employee:', err);
+  } finally {
+    submitBtn.disabled = false;
+  }
 });
 
 // ---------------------------------------------------------------------------
