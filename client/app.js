@@ -14,6 +14,7 @@ let employees = [];
 // DOM references
 // ---------------------------------------------------------------------------
 const tbody = document.getElementById('employee-tbody');
+const addForm = document.getElementById('add-form');
 
 // ---------------------------------------------------------------------------
 // Utilities
@@ -40,6 +41,55 @@ function formatDate(dateStr) {
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString();
+}
+
+// ---------------------------------------------------------------------------
+// Client-side validation
+// ---------------------------------------------------------------------------
+function clearErrors(form) {
+  form.querySelectorAll('.field-error').forEach((el) => (el.textContent = ''));
+  form.querySelectorAll('input').forEach((el) => el.classList.remove('invalid'));
+}
+
+function setFieldError(form, fieldId, message) {
+  const input = form.querySelector(`#${fieldId}`);
+  const errorEl = form.querySelector(`[data-error-for="${fieldId}"]`);
+  if (input) input.classList.add('invalid');
+  if (errorEl) errorEl.textContent = message;
+}
+
+// Validates a {prefix}-form (prefix is "add" or "edit"). Returns the payload
+// object if valid, or null if any field failed.
+function validateForm(form, prefix) {
+  clearErrors(form);
+  let valid = true;
+
+  const name = form.querySelector(`#${prefix}-name`).value.trim();
+  const department = form.querySelector(`#${prefix}-department`).value.trim();
+  const role = form.querySelector(`#${prefix}-role`).value.trim();
+  const salaryRaw = form.querySelector(`#${prefix}-salary`).value.trim();
+  const joinDate = form.querySelector(`#${prefix}-joinDate`).value;
+
+  if (!name) {
+    setFieldError(form, `${prefix}-name`, 'Name is required');
+    valid = false;
+  }
+
+  let salary;
+  if (salaryRaw !== '') {
+    salary = Number(salaryRaw);
+    if (Number.isNaN(salary) || salary < 0) {
+      setFieldError(form, `${prefix}-salary`, 'Salary must be a non-negative number');
+      valid = false;
+    }
+  }
+
+  if (!valid) return null;
+
+  const payload = { name, department, role };
+  if (salary !== undefined) payload.salary = salary;
+  if (joinDate) payload.joinDate = joinDate;
+  return payload;
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +150,19 @@ async function loadEmployees() {
     console.error('Failed to load employees:', err);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Create
+// ---------------------------------------------------------------------------
+addForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const payload = validateForm(addForm, 'add');
+  if (!payload) return;
+
+  // TODO: send the validated payload to the API.
+  addForm.reset();
+  clearErrors(addForm);
+});
 
 // ---------------------------------------------------------------------------
 // Init
