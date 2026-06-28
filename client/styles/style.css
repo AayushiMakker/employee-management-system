@@ -229,6 +229,31 @@ body {
   gap: 0.4rem;
 }
 
+/* Loading */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2rem;
+  color: var(--gray-500);
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--gray-200);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Modal */
 .modal-overlay {
   position: fixed;
@@ -299,6 +324,62 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 0.6rem;
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  z-index: 100;
+}
+
+.toast {
+  min-width: 240px;
+  max-width: 340px;
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+  animation: slide-in 0.2s ease-out;
+}
+
+.toast-success {
+  background: var(--success);
+}
+
+.toast-error {
+  background: var(--danger);
+}
+
+.toast-info {
+  background: var(--gray-700);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.toast.toast-out {
+  animation: slide-out 0.2s ease-in forwards;
+}
+
+@keyframes slide-out {
+  to {
+    transform: translateX(110%);
+    opacity: 0;
+  }
 }
 
 /* Utilities */

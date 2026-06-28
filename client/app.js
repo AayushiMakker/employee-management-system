@@ -15,6 +15,7 @@ let pendingDeleteId = null;
 // DOM references
 // ---------------------------------------------------------------------------
 const tbody = document.getElementById('employee-tbody');
+const loading = document.getElementById('loading');
 const searchInput = document.getElementById('search-input');
 
 const addForm = document.getElementById('add-form');
@@ -26,9 +27,27 @@ const editId = document.getElementById('edit-id');
 const confirmModal = document.getElementById('confirm-modal');
 const confirmName = document.getElementById('confirm-name');
 
+const toastContainer = document.getElementById('toast-container');
+
 // ---------------------------------------------------------------------------
 // Utilities
 // ---------------------------------------------------------------------------
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  toastContainer.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('toast-out');
+    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+  }, 3000);
+}
+
+function setLoading(isLoading) {
+  loading.classList.toggle('hidden', !isLoading);
+}
+
 function escapeHtml(value) {
   if (value == null) return '';
   return String(value)
@@ -178,11 +197,15 @@ function renderTable() {
 // Data loading
 // ---------------------------------------------------------------------------
 async function loadEmployees() {
+  setLoading(true);
+  tbody.innerHTML = '';
   try {
     employees = await apiRequest(API_BASE);
     renderTable();
   } catch (err) {
-    console.error('Failed to load employees:', err);
+    showToast(err.message || 'Failed to load employees', 'error');
+  } finally {
+    setLoading(false);
   }
 }
 
@@ -205,8 +228,9 @@ addForm.addEventListener('submit', async (e) => {
     renderTable();
     addForm.reset();
     clearErrors(addForm);
+    showToast('Employee added', 'success');
   } catch (err) {
-    console.error('Failed to add employee:', err);
+    showToast(err.message || 'Failed to add employee', 'error');
   } finally {
     submitBtn.disabled = false;
   }
@@ -248,8 +272,9 @@ editForm.addEventListener('submit', async (e) => {
     if (idx !== -1) employees[idx] = updated;
     renderTable();
     closeEditModal();
+    showToast('Employee updated', 'success');
   } catch (err) {
-    console.error('Failed to update employee:', err);
+    showToast(err.message || 'Failed to update employee', 'error');
   } finally {
     submitBtn.disabled = false;
   }
@@ -284,8 +309,9 @@ document.getElementById('confirm-delete').addEventListener('click', async () => 
     employees = employees.filter((emp) => emp._id !== id);
     renderTable();
     closeConfirmModal();
+    showToast('Employee deleted', 'success');
   } catch (err) {
-    console.error('Failed to delete employee:', err);
+    showToast(err.message || 'Failed to delete employee', 'error');
   } finally {
     deleteBtn.disabled = false;
   }
