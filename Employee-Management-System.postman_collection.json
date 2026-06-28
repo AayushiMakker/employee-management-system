@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "Employee Management System",
+    "description": "REST API collection for the Employee Management System backend. Set the {{baseUrl}} variable (default http://localhost:5000) and {{employeeId}} for the update/delete requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "employeeId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        },
+        "description": "Returns { \"status\": \"ok\" } when the server is up."
+      },
+      "response": []
+    },
+    {
+      "name": "Get all employees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        },
+        "description": "List all employees, newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "Create employee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"department\": \"Engineering\",\n  \"role\": \"Software Engineer\",\n  \"salary\": 90000,\n  \"joinDate\": \"2023-04-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        },
+        "description": "Create a new employee. Returns 201 with the created object, or 400 on validation failure."
+      },
+      "response": []
+    },
+    {
+      "name": "Update employee",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"department\": \"Engineering\",\n  \"role\": \"Senior Software Engineer\",\n  \"salary\": 110000,\n  \"joinDate\": \"2023-04-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/{{employeeId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "{{employeeId}}"]
+        },
+        "description": "Update an existing employee by id. Returns 200, 400 (invalid id / validation), or 404 (not found)."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete employee",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/{{employeeId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "{{employeeId}}"]
+        },
+        "description": "Delete an employee by id. Returns 200, 400 (invalid id), or 404 (not found)."
+      },
+      "response": []
+    }
+  ]
+}
