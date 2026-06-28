@@ -2,12 +2,14 @@ const path = require('path');
 // Load the root-level .env regardless of the current working directory.
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
+const cors = require('cors');
 const connectDB = require('./config/db');
 const employeeRoutes = require('./routes/employeeRoutes');
 
 const app = express();
 
 // Middleware
+app.use(cors());
 app.use(express.json());
 
 // Serve the static frontend from /client (handy for a single-process demo).
