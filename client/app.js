@@ -8,6 +8,7 @@ const API_BASE =
     ? 'http://localhost:5000/api/employees'
     : '/api/employees';
 
+// In-memory cache of employees, used for client-side search filtering.
 let employees = [];
 let pendingDeleteId = null;
 
@@ -16,6 +17,7 @@ let pendingDeleteId = null;
 // ---------------------------------------------------------------------------
 const tbody = document.getElementById('employee-tbody');
 const loading = document.getElementById('loading');
+const emptyState = document.getElementById('empty-state');
 const searchInput = document.getElementById('search-input');
 
 const addForm = document.getElementById('add-form');
@@ -171,6 +173,12 @@ function renderTable() {
   const list = getFilteredEmployees();
   tbody.innerHTML = '';
 
+  if (list.length === 0) {
+    emptyState.classList.remove('hidden');
+    return;
+  }
+  emptyState.classList.add('hidden');
+
   const rows = list
     .map(
       (emp) => `
@@ -198,12 +206,15 @@ function renderTable() {
 // ---------------------------------------------------------------------------
 async function loadEmployees() {
   setLoading(true);
+  emptyState.classList.add('hidden');
   tbody.innerHTML = '';
   try {
     employees = await apiRequest(API_BASE);
     renderTable();
   } catch (err) {
     showToast(err.message || 'Failed to load employees', 'error');
+    emptyState.textContent = 'Could not load employees.';
+    emptyState.classList.remove('hidden');
   } finally {
     setLoading(false);
   }

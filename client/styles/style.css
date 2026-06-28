@@ -229,7 +229,7 @@ body {
   gap: 0.4rem;
 }
 
-/* Loading */
+/* Loading + empty */
 .loading {
   display: flex;
   align-items: center;
@@ -252,6 +252,12 @@ body {
   to {
     transform: rotate(360deg);
   }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--gray-500);
 }
 
 /* Modal */
